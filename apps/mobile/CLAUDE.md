@@ -27,3 +27,12 @@
 - Cross-cutting state that every feature depends on stays in `core`: the session (`core/session`) and the
   RTK Query cache (`core/api`).
 - Secrets never go in Redux or MMKV: access token in memory (session slice), refresh token in SecureStore only.
+
+## Offline reads
+
+- Connectivity comes from `@/core/network` (`useIsOnline`, `networkStatus`). Don't call NetInfo directly.
+- RTK Query refetches active queries on reconnect and app foreground; this is configured once in `core/api`.
+- To keep a query's last result across restarts, opt in from the feature: `persistEndpoints('endpointName')`.
+  Persist only data that is useful offline. Never persist tokens or other secrets.
+- When a persisted response shape changes, bump `CACHE_VERSION` in `core/store/api-cache-persistence.ts`.
+- Screens should prefer stale data over an error: show the error only when there is no cached data.

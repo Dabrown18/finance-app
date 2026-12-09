@@ -32,6 +32,16 @@ export const sessionSlice = createSlice({
       state.accessToken = action.payload.accessToken;
       state.user = action.payload.user;
     },
+    /**
+     * Launched without a connection: trust the stored refresh token for now and
+     * open the app on cached data. accessToken stays null, so the first request
+     * after reconnecting triggers a real refresh.
+     */
+    sessionRestoredOffline(state, action: PayloadAction<User>) {
+      state.status = 'signedIn';
+      state.accessToken = null;
+      state.user = action.payload;
+    },
     signedOut(): SessionState {
       return { ...initialState, status: 'signedOut' };
     },
@@ -43,5 +53,5 @@ export const sessionSlice = createSlice({
   },
 });
 
-export const { sessionStarted, signedOut } = sessionSlice.actions;
+export const { sessionStarted, sessionRestoredOffline, signedOut } = sessionSlice.actions;
 export const { selectSessionStatus, selectAccessToken, selectCurrentUser } = sessionSlice.selectors;

@@ -1,7 +1,10 @@
 import { combineSlices, configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 
 import { baseApi } from '@/core/api';
+import { setupRtkQueryListeners, startNetworkMonitoring } from '@/core/network';
 import { registerSessionListeners, sessionSlice } from '@/core/session';
+
+import { hydrateApiCache, startApiCachePersistence } from './api-cache-persistence';
 
 /**
  * Global store. Rule of thumb for what goes here:
@@ -25,3 +28,10 @@ export const store = configureStore({
 
 export type RootState = ReturnType<typeof rootReducer>;
 export type AppDispatch = typeof store.dispatch;
+
+// Offline reads: load saved queries before the first render, keep saving them,
+// and tell RTK Query when the device goes online/offline or the app is foregrounded.
+hydrateApiCache(store);
+startApiCachePersistence(store);
+startNetworkMonitoring();
+setupRtkQueryListeners(store.dispatch);

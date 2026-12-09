@@ -1,5 +1,6 @@
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
+import { networkStatus } from '@/core/network';
 import type { AuthSession, User } from '@/core/session/types';
 
 /**
@@ -63,6 +64,20 @@ const handlers: Record<string, Handler> = {
     const user = userFromAccessToken(headers.authorization);
     return user ? { status: 200, data: publicUser(user) } : unauthorized;
   },
+  'GET /accounts': (_body, headers) => {
+    const user = userFromAccessToken(headers.authorization);
+    if (!user) return unauthorized;
+    // Nudge balances on every call so a refetch is visible in the UI.
+    const drift = () => Math.round((Math.random() - 0.5) * 2_000);
+    return {
+      status: 200,
+      data: [
+        { id: 'acc_chk', name: 'Everyday Checking', type: 'checking', mask: '4821', balanceCents: 248_350 + drift() },
+        { id: 'acc_sav', name: 'High-Yield Savings', type: 'savings', mask: '9902', balanceCents: 1_204_500 },
+        { id: 'acc_cc', name: 'Rewards Card', type: 'credit', mask: '3310', balanceCents: -61_275 + drift() },
+      ],
+    };
+  },
 };
 
 export const mockBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
@@ -73,6 +88,10 @@ export const mockBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQu
   const handler = handlers[`${method.toUpperCase()} ${url}`];
 
   await new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
+  // A real server is unreachable when the device is offline; make the mock behave the same.
+  if (!networkStatus.isOnline()) {
+    return { error: { status: 'FETCH_ERROR', error: 'Network request failed' } };
+  }
   if (api.signal.aborted) {
     return { error: { status: 'CUSTOM_ERROR', error: 'Request was cancelled.' } };
   }

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useThemedStyles } from '../../theme';
+import { OfflineBanner } from '../offline-banner';
 import { createScreenStyles } from './screen.styles';
 
 export interface ScreenProps {
@@ -17,6 +18,7 @@ export function Screen({ children, scroll = false, edges = ['top', 'left', 'righ
 
   return (
     <SafeAreaView edges={edges} style={styles.safeArea}>
+      <OfflineBanner />
       <KeyboardAvoidingView
         style={styles.keyboardAvoider}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

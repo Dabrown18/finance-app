@@ -12,6 +12,7 @@ export { Button } from './components/button';
 export type { ButtonProps } from './components/button';
 export { Card } from './components/card';
 export type { CardProps } from './components/card';
+export { OfflineBanner } from './components/offline-banner';
 export { Screen } from './components/screen';
 export type { ScreenProps } from './components/screen';
 export { Text } from './components/text';
