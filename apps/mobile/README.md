@@ -62,5 +62,10 @@ objects in components or screens.
 
 - `app/` → `features/` → `core/`. Never the other direction.
 - Features do not import each other's internals; only `@/features/<name>` (its `index.ts`).
-- Server data lives in the RTK Query cache, not copied into slices.
+- One Redux store (`core/store`). Each feature owns the code for its state in its own folder:
+  - server data → RTK Query endpoints injected from the feature (never copied into a slice)
+  - local UI state → `useState`
+  - client state shared across a feature's screens → a feature slice, registered with
+    `rootReducer.inject(slice)`; only when the first two don't fit
+- Session and the API cache are cross-cutting, so they stay in `core`.
 - Access token: memory only. Refresh token: SecureStore only. Neither goes in MMKV.

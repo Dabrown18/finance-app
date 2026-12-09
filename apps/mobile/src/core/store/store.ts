@@ -8,8 +8,11 @@ import { registerSessionListeners, sessionSlice } from '@/core/session';
  * - Server data → RTK Query cache (baseApi), never copied into slices.
  * - Client state many screens need (session) → a slice.
  * - Everything else (form inputs, toggles) → component state.
+ *
+ * Feature slices are NOT listed here. A feature that needs one registers it
+ * from its own folder: `rootReducer.inject(paymentsSlice)`.
  */
-const rootReducer = combineSlices(sessionSlice, baseApi);
+export const rootReducer = combineSlices(sessionSlice, baseApi);
 
 const listenerMiddleware = createListenerMiddleware();
 registerSessionListeners(listenerMiddleware.startListening);
