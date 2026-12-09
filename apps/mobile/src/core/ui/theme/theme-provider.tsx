@@ -1,23 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { darkColors, lightColors, radius, spacing, typography, type ColorTokens } from './tokens';
-
-export interface Theme {
-  scheme: 'light' | 'dark';
-  colors: ColorTokens;
-  spacing: typeof spacing;
-  radius: typeof radius;
-  typography: typeof typography;
-}
-
-const buildTheme = (scheme: 'light' | 'dark'): Theme => ({
-  scheme,
-  colors: scheme === 'dark' ? darkColors : lightColors,
-  spacing,
-  radius,
-  typography,
-});
+import { buildTheme, type Theme } from './theme';
 
 const ThemeContext = createContext<Theme>(buildTheme('light'));
 

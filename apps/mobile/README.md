@@ -21,7 +21,7 @@ and they ship inside the bundle — never put secrets there.
 
 ```
 src/
-  app/                 Routes only (Expo Router). Thin files that render feature screens.
+  app/                 Routes only (Expo Router). Each file re-exports a feature screen.
     _layout.tsx        Providers + Stack.Protected guards: (app) when signed in, (auth) otherwise
     (auth)/            Signed-out stack
     (app)/             Signed-in tabs: Home, Activity, Payments, Profile
@@ -31,10 +31,32 @@ src/
     session/           Session slice, restore-on-launch, sign-in/out side effects
     api/               RTK Query baseApi, auth header + single-flight token refresh, mock backend
     store/             Redux store and typed hooks
-    ui/                Design tokens, theme (light/dark), Screen/Text/Button/TextField/Card
+    navigation/        Shared navigator options, tab bar styles, tab icons, navigation theme
+    ui/
+      theme/           Tokens, Theme type, AppThemeProvider, useTheme, useThemedStyles
+      components/      button/ card/ screen/ text/ text-field/ — one folder each
   features/<name>/     One folder per feature; import only via its index.ts
     auth/              Login/logout endpoints, sign-in screen
+    dashboard/         Home screen
+    transactions/      Activity screen
+    payments/          Payments screen
+    profile/           Profile screen + sign out
 ```
+
+### Module shape
+
+Every component and screen is a folder with the same three files:
+
+```
+button/
+  button.tsx          Markup and behaviour only — no style objects
+  button.styles.ts    createButtonStyles(theme) => StyleSheet.create({...})
+  index.ts            Public exports
+```
+
+Styles are theme-aware factories consumed with `useThemedStyles(createButtonStyles)`,
+which rebuilds the sheet only when the theme (light/dark) changes. No inline `style={{...}}`
+objects in components or screens.
 
 ### Dependency rules
 

@@ -1,7 +1,8 @@
 import { TextInput, View, type TextInputProps } from 'react-native';
 
-import { useTheme } from '../theme';
-import { Text } from './text';
+import { useTheme, useThemedStyles } from '../../theme';
+import { Text } from '../text';
+import { createTextFieldStyles } from './text-field.styles';
 
 export interface TextFieldProps extends TextInputProps {
   label: string;
@@ -9,29 +10,18 @@ export interface TextFieldProps extends TextInputProps {
 }
 
 export function TextField({ label, error, style, ...rest }: TextFieldProps) {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createTextFieldStyles);
 
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={styles.container}>
       <Text variant="label" color="textSecondary">
         {label}
       </Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textSecondary}
-        style={[
-          typography.body,
-          {
-            minHeight: 48,
-            paddingHorizontal: spacing.md,
-            borderRadius: radius.md,
-            borderWidth: 1,
-            borderColor: error ? colors.negative : colors.border,
-            backgroundColor: colors.surface,
-            color: colors.textPrimary,
-          },
-          style,
-        ]}
+        style={[styles.input, error ? styles.inputError : null, style]}
         {...rest}
       />
       {error ? (

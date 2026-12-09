@@ -1,12 +1,3 @@
-import { Card, Screen, Text } from '@/core/ui';
+import { ActivityScreen } from '@/features/transactions';
 
-export default function ActivityRoute() {
-  return (
-    <Screen>
-      <Text variant="display">Activity</Text>
-      <Card>
-        <Text color="textSecondary">Transaction history (paginated, virtualized) arrives in Phase 9.</Text>
-      </Card>
-    </Screen>
-  );
-}
+export default ActivityScreen;

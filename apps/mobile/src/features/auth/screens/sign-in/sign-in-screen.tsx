@@ -4,14 +4,15 @@ import { View } from 'react-native';
 import { toApiError } from '@/core/api';
 import { env } from '@/core/config';
 import { kvStorage, StorageKeys } from '@/core/storage';
-import { Button, Card, Screen, Text, TextField, useTheme } from '@/core/ui';
+import { Button, Card, Screen, Text, TextField, useThemedStyles } from '@/core/ui';
 
-import { useLoginMutation } from '../auth-api';
+import { useLoginMutation } from '../../auth-api';
+import { createSignInScreenStyles } from './sign-in-screen.styles';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function SignInScreen() {
-  const { spacing } = useTheme();
+  const styles = useThemedStyles(createSignInScreenStyles);
   const [email, setEmail] = useState(() => kvStorage.getString(StorageKeys.lastSignInEmail) ?? '');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -32,13 +33,13 @@ export function SignInScreen() {
 
   return (
     <Screen scroll>
-      <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
-        <View style={{ gap: spacing.xs }}>
+      <View style={styles.container}>
+        <View style={styles.header}>
           <Text variant="display">Welcome back</Text>
           <Text color="textSecondary">Sign in to manage your accounts.</Text>
         </View>
 
-        <View style={{ gap: spacing.md }}>
+        <View style={styles.form}>
           <TextField
             label="Email"
             value={email}
