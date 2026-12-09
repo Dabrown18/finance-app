@@ -1,0 +1,21 @@
+{
+  "name": "finance-app",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=apps/mobile",
+    "mobile:ios": "npm run ios --workspace=apps/mobile",
+    "mobile:android": "npm run android --workspace=apps/mobile",
+    "typecheck": "npm exec --workspace=apps/mobile -- tsc --noEmit",
+    "lint": "npm run lint --workspace=apps/mobile"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "react-native": "0.88.1"
+  }
+}
