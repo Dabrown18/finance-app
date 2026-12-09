@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# @finance/mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo (SDK 58, React Native 0.88, New Architecture) app for the personal finance project.
+All financial data is fictional; the app talks to an in-app mock API until the backend exists.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+nvm use                       # Node >= 22.13 (repo root .nvmrc)
+npm install                   # from the repo root (npm workspaces)
+npx expo run:ios              # dev build — MMKV is a native module, so Expo Go is not enough
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Mock sign-in: `demo@finance.test` / `demo1234`. Mock access tokens expire after 60s so the
+refresh flow runs during normal use.
 
-### Other setup steps
+Config lives in `.env.local` (copy `.env.example`). Only `EXPO_PUBLIC_*` vars reach the app,
+and they ship inside the bundle — never put secrets there.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Layout
 
-## Learn more
+```
+src/
+  app/                 Routes only (Expo Router). Each file re-exports a feature screen.
+    _layout.tsx        Providers + Stack.Protected guards: (app) when signed in, (auth) otherwise
+    (auth)/            Signed-out stack
+    (app)/             Signed-in tabs: Home, Activity, Payments, Profile
+  core/                Shared infrastructure. Must not import from features/.
+    config/            Typed env (EXPO_PUBLIC_*)
+    storage/           MMKV (non-sensitive, sync) + SecureStore (tokens)
+    session/           Session slice, restore-on-launch, sign-in/out side effects
+    api/               RTK Query baseApi, auth header + single-flight token refresh, mock backend
+    store/             Redux store and typed hooks
+    navigation/        Shared navigator options, tab bar styles, tab icons, navigation theme
+    ui/
+      theme/           Tokens, Theme type, AppThemeProvider, useTheme, useThemedStyles
+      components/      button/ card/ screen/ text/ text-field/ — one folder each
+  features/<name>/     One folder per feature; import only via its index.ts
+    auth/              Login/logout endpoints, sign-in screen
+    dashboard/         Home screen
+    transactions/      Activity screen
+    payments/          Payments screen
+    profile/           Profile screen + sign out
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### Module shape
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Every component and screen is a folder with the same three files:
 
-## Join the community
+```
+button/
+  button.tsx          Markup and behaviour only — no style objects
+  button.styles.ts    createButtonStyles(theme) => StyleSheet.create({...})
+  index.ts            Public exports
+```
 
-Join our community of developers creating universal apps.
+Styles are theme-aware factories consumed with `useThemedStyles(createButtonStyles)`,
+which rebuilds the sheet only when the theme (light/dark) changes. No inline `style={{...}}`
+objects in components or screens.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Dependency rules
+
+- `app/` → `features/` → `core/`. Never the other direction.
+- Features do not import each other's internals; only `@/features/<name>` (its `index.ts`).
+- One Redux store (`core/store`). Each feature owns the code for its state in its own folder:
+  - server data → RTK Query endpoints injected from the feature (never copied into a slice)
+  - local UI state → `useState`
+  - client state shared across a feature's screens → a feature slice, registered with
+    `rootReducer.inject(slice)`; only when the first two don't fit
+- Session and the API cache are cross-cutting, so they stay in `core`.
+- Access token: memory only. Refresh token: SecureStore only. Neither goes in MMKV.
