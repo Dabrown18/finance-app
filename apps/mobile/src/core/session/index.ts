@@ -1,6 +1,7 @@
 export {
   sessionSlice,
   sessionStarted,
+  sessionRestoredOffline,
   signedOut,
   selectSessionStatus,
   selectAccessToken,

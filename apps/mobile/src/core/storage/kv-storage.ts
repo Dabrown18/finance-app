@@ -32,4 +32,9 @@ export const kvStorage = {
 /** Central registry of keys so features don't collide or invent ad-hoc strings. */
 export const StorageKeys = {
   lastSignInEmail: 'auth.lastSignInEmail',
+  /** Non-secret profile of the signed-in user, so the app can open while offline. */
+  cachedUser: 'session.cachedUser',
+  /** Selected RTK Query cache entries (see core/store/api-cache-persistence). */
+  apiCache: 'api.cache',
+  devSimulateOffline: 'dev.simulateOffline',
 } as const;
