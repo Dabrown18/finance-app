@@ -9,7 +9,8 @@
     "mobile": "npm run start --workspace=apps/mobile",
     "mobile:ios": "npm run ios --workspace=apps/mobile",
     "mobile:android": "npm run android --workspace=apps/mobile",
-    "typecheck": "npm exec --workspace=apps/mobile -- tsc --noEmit",
+    "api:dev": "npm run dev --workspace=apps/api",
+    "typecheck": "npm exec --workspace=apps/mobile -- tsc --noEmit && npm run typecheck --workspace=apps/api",
     "lint": "npm run lint --workspace=apps/mobile"
   },
   "engines": {
